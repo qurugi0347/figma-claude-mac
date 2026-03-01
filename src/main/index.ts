@@ -16,7 +16,7 @@ const createWindow = (): void => {
     trafficLightPosition: { x: 16, y: 16 },
     vibrancy: 'sidebar',
     webPreferences: {
-      preload: path.join(__dirname, `../preload/index.js`),
+      preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       sandbox: true,
       nodeIntegration: false,
