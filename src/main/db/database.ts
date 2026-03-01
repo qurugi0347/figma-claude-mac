@@ -12,6 +12,18 @@ CREATE TABLE IF NOT EXISTS sessions (
   updated_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_sessions_updated_at ON sessions(updated_at DESC);
+
+CREATE TABLE IF NOT EXISTS messages (
+  id          TEXT PRIMARY KEY,
+  session_id  TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+  role        TEXT NOT NULL CHECK(role IN ('user', 'assistant')),
+  content     TEXT NOT NULL DEFAULT '',
+  cost_usd    REAL,
+  duration_ms INTEGER,
+  model       TEXT,
+  created_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_messages_session_id ON messages(session_id, created_at ASC);
 `
 
 export function initDatabase(): void {
@@ -20,6 +32,7 @@ export function initDatabase(): void {
   const dbPath = path.join(app.getPath('userData'), 'figma-claude.db')
   db = new Database(dbPath)
   db.pragma('journal_mode = WAL')
+  db.pragma('foreign_keys = ON')
   db.exec(SCHEMA)
 }
 

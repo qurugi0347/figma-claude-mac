@@ -3,11 +3,16 @@ import path from 'node:path'
 import { IPC_CHANNELS } from '../shared/ipc'
 import { initDatabase } from './db/database'
 import { listSessions, createSession, deleteSession } from './db/sessionRepository'
+import { listMessages } from './db/messageRepository'
+import { insertMessage } from './db/messageRepository'
+import { checkClaude, installClaude, sendChat, stopChat, stopAll } from './claude/claudeService'
 
 if (require('electron-squirrel-startup')) app.quit()
 
+let mainWindow: BrowserWindow | null = null
+
 const createWindow = (): void => {
-  const mainWindow = new BrowserWindow({
+  mainWindow = new BrowserWindow({
     width: 900,
     height: 680,
     minWidth: 480,
@@ -30,6 +35,10 @@ const createWindow = (): void => {
       path.join(__dirname, `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`)
     )
   }
+
+  mainWindow.on('closed', () => {
+    mainWindow = null
+  })
 }
 
 app.on('ready', () => {
@@ -47,7 +56,42 @@ app.on('activate', () => {
   }
 })
 
+app.on('before-quit', () => {
+  stopAll()
+})
+
+// Session handlers
 ipcMain.handle(IPC_CHANNELS.PING, () => 'pong')
 ipcMain.handle(IPC_CHANNELS.SESSION_LIST, () => listSessions())
 ipcMain.handle(IPC_CHANNELS.SESSION_CREATE, (_event, title: string) => createSession(title))
 ipcMain.handle(IPC_CHANNELS.SESSION_DELETE, (_event, id: string) => deleteSession(id))
+
+// Chat handlers
+ipcMain.handle(IPC_CHANNELS.CHAT_SEND, (_event, sessionId: string, message: string) => {
+  if (!mainWindow) return
+
+  // Save user message to DB
+  insertMessage(sessionId, 'user', message)
+
+  // Check if this is a resume (session has prior messages)
+  const messages = listMessages(sessionId)
+  const isResume = messages.length > 1 // > 1 because we just inserted the user message
+
+  sendChat(sessionId, message, isResume, mainWindow.webContents)
+})
+
+ipcMain.handle(IPC_CHANNELS.CHAT_STOP, (_event, sessionId: string) => {
+  stopChat(sessionId)
+})
+
+ipcMain.handle(IPC_CHANNELS.CHAT_MESSAGES, (_event, sessionId: string) => {
+  return listMessages(sessionId)
+})
+
+ipcMain.handle(IPC_CHANNELS.CLAUDE_CHECK, () => {
+  return checkClaude()
+})
+
+ipcMain.handle(IPC_CHANNELS.CLAUDE_INSTALL, () => {
+  return installClaude()
+})
