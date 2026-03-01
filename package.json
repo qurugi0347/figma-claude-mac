@@ -3,7 +3,7 @@
   "productName": "Figma Claude",
   "version": "0.1.0",
   "description": "Claude Code CLI wrapper macOS Electron chat app with Figma MCP",
-  "main": ".vite/build/main.js",
+  "main": ".vite/build/index.js",
   "packageManager": "yarn@4.12.0",
   "scripts": {
     "start": "electron-forge start",
