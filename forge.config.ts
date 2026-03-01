@@ -10,6 +10,7 @@ const config: ForgeConfig = {
     asar: true,
     platform: 'darwin',
   },
+  rebuildConfig: {},
   makers: [
     new MakerZIP({}, ['darwin']),
     new MakerDMG({}),

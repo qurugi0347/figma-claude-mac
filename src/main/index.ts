@@ -1,6 +1,8 @@
 import { app, BrowserWindow, ipcMain } from 'electron'
 import path from 'node:path'
 import { IPC_CHANNELS } from '../shared/ipc'
+import { initDatabase } from './db/database'
+import { listSessions, createSession, deleteSession } from './db/sessionRepository'
 
 if (require('electron-squirrel-startup')) app.quit()
 
@@ -30,7 +32,10 @@ const createWindow = (): void => {
   }
 }
 
-app.on('ready', createWindow)
+app.on('ready', () => {
+  initDatabase()
+  createWindow()
+})
 
 app.on('window-all-closed', () => {
   app.quit()
@@ -43,3 +48,6 @@ app.on('activate', () => {
 })
 
 ipcMain.handle(IPC_CHANNELS.PING, () => 'pong')
+ipcMain.handle(IPC_CHANNELS.SESSION_LIST, () => listSessions())
+ipcMain.handle(IPC_CHANNELS.SESSION_CREATE, (_event, title: string) => createSession(title))
+ipcMain.handle(IPC_CHANNELS.SESSION_DELETE, (_event, id: string) => deleteSession(id))

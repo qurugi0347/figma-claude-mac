@@ -1,14 +1,22 @@
+import { useSessions } from './hooks/useSessions'
+import { Sidebar } from './components/Sidebar'
+import { ChatArea } from './components/ChatArea'
+
 const App = () => {
+  const { sessions, activeSessionId, setActiveSessionId, createSession, deleteSession } = useSessions()
+
+  const activeSession = sessions.find(s => s.id === activeSessionId)
+
   return (
-    <div className="flex h-screen items-center justify-center">
-      <div className="text-center">
-        <h1 className="text-2xl font-bold text-gray-800">
-          Figma Claude
-        </h1>
-        <p className="mt-2 text-sm text-gray-500">
-          Ready to connect
-        </p>
-      </div>
+    <div className="flex h-screen">
+      <Sidebar
+        sessions={sessions}
+        activeSessionId={activeSessionId}
+        onSelect={setActiveSessionId}
+        onDelete={deleteSession}
+        onCreate={createSession}
+      />
+      <ChatArea activeSession={activeSession} />
     </div>
   )
 }
