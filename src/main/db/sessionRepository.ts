@@ -26,6 +26,12 @@ export function listSessions(): Session[] {
   return rows.map(toSession)
 }
 
+export function getSession(id: string): Session | null {
+  const db = getDatabase()
+  const row = db.prepare('SELECT * FROM sessions WHERE id = ?').get(id) as SessionRow | undefined
+  return row ? toSession(row) : null
+}
+
 export function createSession(title: string, figmaFileKey?: string): Session {
   const db = getDatabase()
   const now = new Date().toISOString()
