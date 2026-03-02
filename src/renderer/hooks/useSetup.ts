@@ -35,7 +35,7 @@ export function useSetup() {
       claudeInstalled: claudeOk,
       claudeVersion: version,
       figmaMcpConfigured: mcp.figma,
-      figmaAuthenticated: authOk,
+      figmaAuthenticated: authOk.authenticated,
       skillsInstalled: skills.currentVersion !== null,
     })
   }, [])
