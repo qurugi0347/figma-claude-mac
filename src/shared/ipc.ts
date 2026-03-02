@@ -13,6 +13,11 @@ export const IPC_CHANNELS = {
   CLAUDE_CHECK: 'claude:check',
   CLAUDE_INSTALL: 'claude:install',
   CHAT_STREAM: 'chat:stream',
+  CLAUDE_VERSION: 'claude:version',
+  MCP_CHECK: 'mcp:check',
+  MCP_CONFIGURE: 'mcp:configure',
+  SETUP_CHECK: 'setup:check',
+  SETUP_COMPLETE: 'setup:complete',
 } as const
 
 export type IpcChannels = typeof IPC_CHANNELS[keyof typeof IPC_CHANNELS]
@@ -28,6 +33,11 @@ export interface ElectronAPI {
   claudeCheck: () => Promise<boolean>
   claudeInstall: () => Promise<void>
   onChatStream: (callback: (event: ChatStreamEvent) => void) => () => void
+  claudeVersion: () => Promise<string | null>
+  mcpCheck: () => Promise<{ figma: boolean }>
+  mcpConfigure: (token: string) => Promise<void>
+  setupCheck: () => Promise<boolean>
+  setupComplete: () => Promise<void>
 }
 
 declare global {

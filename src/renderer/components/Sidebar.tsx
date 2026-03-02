@@ -7,9 +7,10 @@ interface SidebarProps {
   onSelect: (id: string) => void
   onDelete: (id: string) => void
   onCreate: () => void
+  onSettingsClick: () => void
 }
 
-export function Sidebar({ sessions, activeSessionId, onSelect, onDelete, onCreate }: SidebarProps) {
+export function Sidebar({ sessions, activeSessionId, onSelect, onDelete, onCreate, onSettingsClick }: SidebarProps) {
   return (
     <div className="flex w-[260px] min-w-[200px] flex-col border-r border-black/10 bg-transparent">
       <div
@@ -27,12 +28,22 @@ export function Sidebar({ sessions, activeSessionId, onSelect, onDelete, onCreat
           + New
         </button>
       </div>
-      <SessionList
-        sessions={sessions}
-        activeSessionId={activeSessionId}
-        onSelect={onSelect}
-        onDelete={onDelete}
-      />
+      <div className="flex-1 overflow-y-auto">
+        <SessionList
+          sessions={sessions}
+          activeSessionId={activeSessionId}
+          onSelect={onSelect}
+          onDelete={onDelete}
+        />
+      </div>
+      <div className="border-t border-black/10 px-3 py-2">
+        <button
+          className="w-full rounded px-2 py-1.5 text-left text-xs text-gray-500 hover:bg-white/30"
+          onClick={onSettingsClick}
+        >
+          ⚙ Settings
+        </button>
+      </div>
     </div>
   )
 }

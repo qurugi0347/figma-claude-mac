@@ -13,6 +13,11 @@ const electronAPI: ElectronAPI = {
   chatMessages: (sessionId: string) => ipcRenderer.invoke(IPC_CHANNELS.CHAT_MESSAGES, sessionId),
   claudeCheck: () => ipcRenderer.invoke(IPC_CHANNELS.CLAUDE_CHECK),
   claudeInstall: () => ipcRenderer.invoke(IPC_CHANNELS.CLAUDE_INSTALL),
+  claudeVersion: () => ipcRenderer.invoke(IPC_CHANNELS.CLAUDE_VERSION),
+  mcpCheck: () => ipcRenderer.invoke(IPC_CHANNELS.MCP_CHECK),
+  mcpConfigure: (token: string) => ipcRenderer.invoke(IPC_CHANNELS.MCP_CONFIGURE, token),
+  setupCheck: () => ipcRenderer.invoke(IPC_CHANNELS.SETUP_CHECK),
+  setupComplete: () => ipcRenderer.invoke(IPC_CHANNELS.SETUP_COMPLETE),
   onChatStream: (callback: (event: ChatStreamEvent) => void) => {
     const handler = (_event: Electron.IpcRendererEvent, data: ChatStreamEvent) => callback(data)
     ipcRenderer.on(IPC_CHANNELS.CHAT_STREAM, handler)

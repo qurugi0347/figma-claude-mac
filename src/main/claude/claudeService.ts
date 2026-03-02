@@ -204,3 +204,12 @@ export function stopAll(): void {
     processes.delete(sessionId)
   }
 }
+
+export function claudeVersion(): Promise<string | null> {
+  return new Promise((resolve) => {
+    execFile('claude', ['--version'], (err, stdout) => {
+      if (err) resolve(null)
+      else resolve(stdout.trim())
+    })
+  })
+}
