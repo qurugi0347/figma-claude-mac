@@ -55,6 +55,9 @@ export function sendChat(
 
   processes.set(sessionId, proc)
   console.log(`[Claude] spawn: claude ${args.join(' ')}`)
+  console.log(`[Claude] cwd: ${app.getPath('home')}, pid: ${proc.pid}`)
+  console.log(`[Claude] CLAUDECODE env: "${process.env.CLAUDECODE ?? '(unset)'}" → child: ""`)
+  console.log(`[Claude] PATH includes claude: ${(process.env.PATH ?? '').includes('.local/bin')}`)
 
   const send = (event: ChatStreamEvent) => {
     if (!webContents.isDestroyed()) {
@@ -66,6 +69,7 @@ export function sendChat(
   send({ type: 'stream:start', sessionId })
 
   let fullContent = ''
+  let stderrContent = ''
   let costUsd: number | undefined
   let durationMs: number | undefined
   let model: string | undefined
@@ -95,11 +99,8 @@ export function sendChat(
 
   proc.stderr?.on('data', (chunk: Buffer) => {
     const text = chunk.toString()
+    stderrContent += text
     console.log(`[Claude] stderr:`, text.slice(0, 500))
-    // stderr often contains progress info, ignore unless it looks like an error
-    if (text.includes('Error') || text.includes('error')) {
-      send({ type: 'stream:error', sessionId, error: text.trim() })
-    }
   })
 
   proc.on('close', (code) => {
@@ -119,7 +120,8 @@ export function sendChat(
     }
 
     if (code !== null && code !== 0 && code !== 143 && !fullContent) {
-      send({ type: 'stream:error', sessionId, error: `Claude CLI exited with code ${code}` })
+      const errorDetail = stderrContent.trim() || `exit code ${code}`
+      send({ type: 'stream:error', sessionId, error: `Claude CLI failed: ${errorDetail}` })
       return
     }
 
