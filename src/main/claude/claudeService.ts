@@ -50,7 +50,7 @@ export function sendChat(
   const proc = spawn('claude', args, {
     cwd: app.getPath('home'),
     stdio: ['ignore', 'pipe', 'pipe'],
-    env: { ...process.env, FORCE_COLOR: '0' },
+    env: { ...process.env, FORCE_COLOR: '0', CLAUDECODE: '' },
   })
 
   processes.set(sessionId, proc)
