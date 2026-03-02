@@ -7,9 +7,10 @@ interface SettingsPageProps {
 }
 
 export function SettingsPage({ onBack }: SettingsPageProps) {
-  const { status, installClaude, configureMcp } = useSetup()
+  const { status, installClaude, configureMcp, authenticateFigma } = useSetup()
   const [reinstalling, setReinstalling] = useState(false)
   const [reconfiguring, setReconfiguring] = useState(false)
+  const [authenticating, setAuthenticating] = useState(false)
   const [skillsStatus, setSkillsStatus] = useState<SkillsStatus | null>(null)
   const [checking, setChecking] = useState(false)
   const [updating, setUpdating] = useState(false)
@@ -22,6 +23,11 @@ export function SettingsPage({ onBack }: SettingsPageProps) {
   const handleReconfigure = async () => {
     setReconfiguring(true)
     try { await configureMcp() } finally { setReconfiguring(false) }
+  }
+
+  const handleAuthenticate = async () => {
+    setAuthenticating(true)
+    try { await authenticateFigma() } finally { setAuthenticating(false) }
   }
 
   const handleSkillsCheck = async () => {
@@ -81,23 +87,46 @@ export function SettingsPage({ onBack }: SettingsPageProps) {
         <div style={styles.card}>
           <div style={styles.cardHeader}>
             <h2 style={styles.cardTitle}>Figma MCP</h2>
-            {status.figmaMcpConfigured ? (
-              <span style={styles.statusOk}>✓ Configured</span>
-            ) : (
-              <span style={styles.statusError}>Not configured</span>
-            )}
+            <div style={styles.statusColumn}>
+              {status.figmaMcpConfigured ? (
+                <span style={styles.statusOk}>✓ Configured</span>
+              ) : (
+                <span style={styles.statusError}>✗ Not configured</span>
+              )}
+              {status.figmaAuthenticated ? (
+                <span style={styles.statusOk}>✓ Authenticated</span>
+              ) : (
+                <span style={styles.statusMuted}>✗ Not authenticated</span>
+              )}
+            </div>
           </div>
 
-          <button
-            style={{
-              ...styles.button,
-              ...(reconfiguring ? styles.buttonDisabled : {}),
-            }}
-            onClick={handleReconfigure}
-            disabled={reconfiguring}
-          >
-            {reconfiguring ? 'Configuring...' : 'Reconfigure Figma MCP'}
-          </button>
+          <div style={styles.inputRow}>
+            <button
+              style={{
+                ...styles.button,
+                ...(reconfiguring ? styles.buttonDisabled : {}),
+              }}
+              onClick={handleReconfigure}
+              disabled={reconfiguring}
+            >
+              {reconfiguring ? 'Configuring...' : 'Reconfigure'}
+            </button>
+
+            {status.figmaMcpConfigured && !status.figmaAuthenticated && (
+              <button
+                style={{
+                  ...styles.button,
+                  backgroundColor: '#6366f1',
+                  ...(authenticating ? styles.buttonDisabled : {}),
+                }}
+                onClick={handleAuthenticate}
+                disabled={authenticating}
+              >
+                {authenticating ? 'Authenticating...' : 'Authenticate'}
+              </button>
+            )}
+          </div>
         </div>
 
         <div style={styles.card}>
@@ -187,6 +216,12 @@ const styles: Record<string, React.CSSProperties> = {
     fontWeight: 600,
     margin: 0,
   },
+  statusColumn: {
+    display: 'flex',
+    flexDirection: 'column' as const,
+    alignItems: 'flex-end',
+    gap: 2,
+  },
   statusOk: {
     color: '#4ade80',
     fontSize: 12,
@@ -194,6 +229,11 @@ const styles: Record<string, React.CSSProperties> = {
   },
   statusError: {
     color: '#f87171',
+    fontSize: 12,
+    fontWeight: 500,
+  },
+  statusMuted: {
+    color: '#9ca3af',
     fontSize: 12,
     fontWeight: 500,
   },
