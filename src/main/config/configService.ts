@@ -64,3 +64,13 @@ export function readMcpJson(): McpJson {
     return {}
   }
 }
+
+export function readClaudeUserConfig(): Record<string, unknown> {
+  const filePath = path.join(os.homedir(), '.claude.json')
+  try {
+    const content = fs.readFileSync(filePath, 'utf-8')
+    return JSON.parse(content) as Record<string, unknown>
+  } catch {
+    return {}
+  }
+}
