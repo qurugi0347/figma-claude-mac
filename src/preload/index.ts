@@ -21,8 +21,6 @@ const electronAPI: ElectronAPI = {
   mcpAuthenticate: () => ipcRenderer.invoke(IPC_CHANNELS.MCP_AUTHENTICATE),
   setupCheck: () => ipcRenderer.invoke(IPC_CHANNELS.SETUP_CHECK),
   setupComplete: () => ipcRenderer.invoke(IPC_CHANNELS.SETUP_COMPLETE),
-  figmaFetchFileInfo: (fileKey: string) =>
-    ipcRenderer.invoke(IPC_CHANNELS.FIGMA_FETCH_FILE_INFO, fileKey),
   skillsCheck: () => ipcRenderer.invoke(IPC_CHANNELS.SKILLS_CHECK),
   skillsUpdate: () => ipcRenderer.invoke(IPC_CHANNELS.SKILLS_UPDATE),
   onChatStream: (callback: (event: ChatStreamEvent) => void) => {

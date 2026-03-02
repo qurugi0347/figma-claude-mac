@@ -9,7 +9,6 @@ import { checkClaude, installClaude, claudeVersion, sendChat, stopChat, stopAll 
 import { checkFigmaMcp, configureFigmaMcp } from './mcp/mcpService'
 import { checkFigmaAuth, authenticateFigma } from './mcp/figmaAuthService'
 import { isSetupCompleted, markSetupCompleted } from './db/settingsRepository'
-import { fetchFigmaFileInfo } from './figma/figmaService'
 import { ensureConfigDir } from './config/configService'
 import { checkSkillsUpdate, downloadAndInstallSkills } from './skills/skillsService'
 
@@ -112,9 +111,6 @@ ipcMain.handle(IPC_CHANNELS.MCP_AUTH_CHECK, () => checkFigmaAuth())
 ipcMain.handle(IPC_CHANNELS.MCP_AUTHENTICATE, () => authenticateFigma())
 ipcMain.handle(IPC_CHANNELS.SETUP_CHECK, () => isSetupCompleted())
 ipcMain.handle(IPC_CHANNELS.SETUP_COMPLETE, () => { markSetupCompleted() })
-
-// Figma handlers
-ipcMain.handle(IPC_CHANNELS.FIGMA_FETCH_FILE_INFO, (_event, fileKey: string) => fetchFigmaFileInfo(fileKey))
 
 // Skills handlers
 ipcMain.handle(IPC_CHANNELS.SKILLS_CHECK, async () => {

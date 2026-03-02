@@ -20,7 +20,6 @@ export const IPC_CHANNELS = {
   MCP_AUTHENTICATE: 'mcp:authenticate' as const,
   SETUP_CHECK: 'setup:check',
   SETUP_COMPLETE: 'setup:complete',
-  FIGMA_FETCH_FILE_INFO: 'figma:fetchFileInfo',
   SKILLS_CHECK: 'skills:check',
   SKILLS_UPDATE: 'skills:update',
 } as const
@@ -51,7 +50,6 @@ export interface ElectronAPI {
   mcpAuthenticate: () => Promise<void>
   setupCheck: () => Promise<boolean>
   setupComplete: () => Promise<void>
-  figmaFetchFileInfo: (fileKey: string) => Promise<{ name: string; fileKey: string }>
   skillsCheck: () => Promise<SkillsStatus>
   skillsUpdate: () => Promise<void>
 }

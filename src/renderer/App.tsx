@@ -50,7 +50,6 @@ const App = () => {
           createSession(title, fileKey)
           closeModal()
         }}
-        onNavigateToSettings={() => { closeModal(); setView('settings') }}
       />
     </div>
   )
