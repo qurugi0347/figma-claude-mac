@@ -7,7 +7,7 @@ import { listMessages } from './db/messageRepository'
 import { insertMessage } from './db/messageRepository'
 import { checkClaude, installClaude, claudeVersion, sendChat, stopChat, stopAll } from './claude/claudeService'
 import { checkFigmaMcp, configureFigmaMcp } from './mcp/mcpService'
-import { checkFigmaAuth, authenticateFigma } from './mcp/figmaAuthService'
+import { checkFigmaAuth, authenticateFigma, getFigmaAccessToken } from './mcp/figmaAuthService'
 import { isSetupCompleted, markSetupCompleted } from './db/settingsRepository'
 import { ensureConfigDir } from './config/configService'
 import { checkSkillsUpdate, downloadAndInstallSkills } from './skills/skillsService'
@@ -106,9 +106,16 @@ ipcMain.handle(IPC_CHANNELS.CLAUDE_INSTALL, () => {
 // Setup handlers
 ipcMain.handle(IPC_CHANNELS.CLAUDE_VERSION, () => claudeVersion())
 ipcMain.handle(IPC_CHANNELS.MCP_CHECK, () => checkFigmaMcp())
-ipcMain.handle(IPC_CHANNELS.MCP_CONFIGURE, () => configureFigmaMcp())
+ipcMain.handle(IPC_CHANNELS.MCP_CONFIGURE, async () => {
+  const token = await getFigmaAccessToken()
+  return configureFigmaMcp(token)
+})
 ipcMain.handle(IPC_CHANNELS.MCP_AUTH_CHECK, () => checkFigmaAuth())
-ipcMain.handle(IPC_CHANNELS.MCP_AUTHENTICATE, () => authenticateFigma())
+ipcMain.handle(IPC_CHANNELS.MCP_AUTHENTICATE, async () => {
+  await authenticateFigma()
+  const token = await getFigmaAccessToken()
+  await configureFigmaMcp(token)
+})
 ipcMain.handle(IPC_CHANNELS.SETUP_CHECK, () => isSetupCompleted())
 ipcMain.handle(IPC_CHANNELS.SETUP_COMPLETE, () => { markSetupCompleted() })
 

@@ -170,6 +170,19 @@ function exchangeToken(
 
 // Exported functions
 
+export function getFigmaAccessToken(): Promise<string | null> {
+  return readCredentials()
+    .then((creds) => {
+      const found = findFigmaEntry(creds)
+      if (!found) return null
+
+      const { entry } = found
+      if (!entry.accessToken || entry.expiresAt <= Date.now()) return null
+
+      return entry.accessToken
+    })
+}
+
 export function checkFigmaAuth(): Promise<{ authenticated: boolean }> {
   return readCredentials()
     .then((creds) => {
