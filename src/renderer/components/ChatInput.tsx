@@ -1,4 +1,4 @@
-import { useState, useCallback, type KeyboardEvent } from 'react'
+import { useState, useCallback, useRef, type KeyboardEvent } from 'react'
 import type { ChatStatus } from '../../shared/types/chat'
 
 interface ChatInputProps {
@@ -9,6 +9,7 @@ interface ChatInputProps {
 
 export function ChatInput({ status, onSend, onStop }: ChatInputProps) {
   const [text, setText] = useState('')
+  const isComposing = useRef(false)
 
   const handleSend = useCallback(() => {
     const trimmed = text.trim()
@@ -18,7 +19,7 @@ export function ChatInput({ status, onSend, onStop }: ChatInputProps) {
   }, [text, status, onSend])
 
   const handleKeyDown = useCallback((e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (e.key === 'Enter' && !e.shiftKey && !isComposing.current) {
       e.preventDefault()
       handleSend()
     }
@@ -33,6 +34,8 @@ export function ChatInput({ status, onSend, onStop }: ChatInputProps) {
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={handleKeyDown}
+          onCompositionStart={() => { isComposing.current = true }}
+          onCompositionEnd={() => { isComposing.current = false }}
           placeholder="Type a message..."
           rows={1}
           disabled={isStreaming}
