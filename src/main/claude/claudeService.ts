@@ -39,11 +39,12 @@ export function sendChat(
     '-p', userMessage,
     '--output-format', 'stream-json',
     '--verbose',
-    '--continue', sessionId,
   ]
 
   if (isResume) {
-    args.push('--resume')
+    args.push('--resume', sessionId)
+  } else {
+    args.push('--session-id', sessionId)
   }
 
   const proc = spawn('claude', args, {
