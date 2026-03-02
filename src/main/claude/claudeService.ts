@@ -41,6 +41,7 @@ export function sendChat(
     '-p', userMessage,
     '--output-format', 'stream-json',
     '--verbose',
+    '--model', 'claude-opus-4-6',
     // GUI 앱에서는 CLI permission prompt에 응답 불가하므로 MCP 도구 자동 허용
     '--allowedTools', 'mcp__*',
   ]
