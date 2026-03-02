@@ -31,11 +31,11 @@ function removeFigmaMcp(): Promise<void> {
     // Remove from user scope
     execFile('claude', [
       'mcp', 'remove', 'figma', '-s', 'user'
-    ], { cwd: getConfigDir(), shell: true }, () => {
+    ], { cwd: getConfigDir() }, () => {
       // Also remove from project scope (backward compatibility)
       execFile('claude', [
         'mcp', 'remove', 'figma', '-s', 'project'
-      ], { cwd: getConfigDir(), shell: true }, () => {
+      ], { cwd: getConfigDir() }, () => {
         resolve()
       })
     })
@@ -73,7 +73,7 @@ export async function configureFigmaMcp(accessToken?: string | null): Promise<vo
       args.push('--header', `Authorization: Bearer ${accessToken}`)
     }
 
-    execFile('claude', args, { cwd: getConfigDir(), shell: true }, (error) => {
+    execFile('claude', args, { cwd: getConfigDir() }, (error) => {
       if (error) {
         reject(new Error(`Failed to configure Figma MCP: ${error.message}`))
         return
