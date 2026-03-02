@@ -31,7 +31,7 @@ export function MessageList({ messages, streamingText, isStreaming }: MessageLis
       {messages.map((msg) => (
         <MessageBubble key={msg.id} message={msg} />
       ))}
-      {isStreaming && <StreamingBubble text={streamingText} />}
+      {(isStreaming || streamingText) && <StreamingBubble text={streamingText} />}
       <div ref={bottomRef} />
     </div>
   )

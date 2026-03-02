@@ -48,14 +48,16 @@ export function sendChat(
 
   const proc = spawn('claude', args, {
     cwd: app.getPath('home'),
-    stdio: ['pipe', 'pipe', 'pipe'],
+    stdio: ['ignore', 'pipe', 'pipe'],
     env: { ...process.env, FORCE_COLOR: '0' },
   })
 
   processes.set(sessionId, proc)
+  console.log(`[Claude] spawn: claude ${args.join(' ')}`)
 
   const send = (event: ChatStreamEvent) => {
     if (!webContents.isDestroyed()) {
+      console.log(`[Claude] IPC send: ${event.type}`)
       webContents.send(IPC_CHANNELS.CHAT_STREAM, event)
     }
   }
@@ -69,6 +71,7 @@ export function sendChat(
   let buffer = ''
 
   proc.stdout?.on('data', (chunk: Buffer) => {
+    console.log(`[Claude] stdout chunk (${chunk.length} bytes)`)
     buffer += chunk.toString()
     const lines = buffer.split('\n')
     // Keep incomplete last line in buffer
@@ -79,17 +82,19 @@ export function sendChat(
 
       try {
         const parsed = JSON.parse(line)
+        console.log(`[Claude] parsed event: ${parsed.type}`, JSON.stringify(parsed).slice(0, 200))
         handleStreamLine(parsed, sessionId, send, (text) => {
           fullContent += text
         }, (c) => { costUsd = c }, (d) => { durationMs = d }, (m) => { model = m })
       } catch {
-        // Non-JSON line, ignore
+        console.warn(`[Claude] JSON parse failed:`, line.slice(0, 200))
       }
     }
   })
 
   proc.stderr?.on('data', (chunk: Buffer) => {
     const text = chunk.toString()
+    console.log(`[Claude] stderr:`, text.slice(0, 500))
     // stderr often contains progress info, ignore unless it looks like an error
     if (text.includes('Error') || text.includes('error')) {
       send({ type: 'stream:error', sessionId, error: text.trim() })
@@ -97,6 +102,7 @@ export function sendChat(
   })
 
   proc.on('close', (code) => {
+    console.log(`[Claude] process closed: code=${code}, contentLength=${fullContent.length}`)
     processes.delete(sessionId)
 
     // Process remaining buffer
@@ -107,7 +113,7 @@ export function sendChat(
           fullContent += text
         }, (c) => { costUsd = c }, (d) => { durationMs = d }, (m) => { model = m })
       } catch {
-        // ignore
+        console.warn(`[Claude] JSON parse failed (buffer):`, buffer.slice(0, 200))
       }
     }
 

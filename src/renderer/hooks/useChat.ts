@@ -36,7 +36,11 @@ export function useChat(sessionId: string | null): UseChatReturn {
   // Listen for stream events
   useEffect(() => {
     const cleanup = window.electronAPI.onChatStream((event) => {
-      if (event.sessionId !== currentSessionId.current) return
+      console.log(`[Chat] stream event:`, event.type, event.sessionId)
+      if (event.sessionId !== currentSessionId.current) {
+        console.log(`[Chat] ignored: expected=${currentSessionId.current}, got=${event.sessionId}`)
+        return
+      }
 
       switch (event.type) {
         case 'stream:start':
@@ -46,13 +50,20 @@ export function useChat(sessionId: string | null): UseChatReturn {
         case 'stream:text':
           setStreamingText(prev => prev + event.text)
           break
+        case 'stream:thinking':
+          setStreamingText(prev => prev + event.text)
+          break
+        case 'stream:tool_use':
+          setStreamingText(prev => prev + `\n[Tool: ${event.toolName}]\n`)
+          break
         case 'stream:done':
           setMessages(prev => [...prev, event.message])
           setStreamingText('')
           setStatus('idle')
           break
         case 'stream:error':
-          setStreamingText('')
+          console.error(`[Chat] stream error:`, event.error)
+          setStreamingText(`Error: ${event.error}`)
           setStatus('error')
           break
       }
