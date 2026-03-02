@@ -27,7 +27,7 @@ export function MessageList({ messages, streamingText, isStreaming }: MessageLis
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-4 py-4">
+    <div className="select-text flex flex-1 flex-col gap-3 overflow-y-auto px-4 py-4">
       {messages.map((msg) => (
         <MessageBubble key={msg.id} message={msg} />
       ))}
