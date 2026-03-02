@@ -48,10 +48,15 @@ export function useSetup() {
     await checkAll()
   }, [checkAll])
 
+  const authMcp = useCallback(async () => {
+    await window.electronAPI.mcpAuth()
+    await checkAll()
+  }, [checkAll])
+
   const installSkills = useCallback(async () => {
     await window.electronAPI.skillsUpdate()
     await checkAll()
   }, [checkAll])
 
-  return { status, installClaude, configureMcp, installSkills, refresh: checkAll }
+  return { status, installClaude, configureMcp, authMcp, installSkills, refresh: checkAll }
 }

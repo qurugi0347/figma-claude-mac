@@ -17,6 +17,7 @@ const electronAPI: ElectronAPI = {
   claudeVersion: () => ipcRenderer.invoke(IPC_CHANNELS.CLAUDE_VERSION),
   mcpCheck: () => ipcRenderer.invoke(IPC_CHANNELS.MCP_CHECK),
   mcpConfigure: (token: string) => ipcRenderer.invoke(IPC_CHANNELS.MCP_CONFIGURE, token),
+  mcpAuth: () => ipcRenderer.invoke(IPC_CHANNELS.MCP_AUTH),
   setupCheck: () => ipcRenderer.invoke(IPC_CHANNELS.SETUP_CHECK),
   setupComplete: () => ipcRenderer.invoke(IPC_CHANNELS.SETUP_COMPLETE),
   figmaFetchFileInfo: (fileKey: string) =>

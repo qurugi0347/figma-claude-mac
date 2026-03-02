@@ -6,7 +6,7 @@ import { listSessions, createSession, deleteSession, getSession } from './db/ses
 import { listMessages } from './db/messageRepository'
 import { insertMessage } from './db/messageRepository'
 import { checkClaude, installClaude, claudeVersion, sendChat, stopChat, stopAll } from './claude/claudeService'
-import { checkFigmaMcp, configureFigmaMcp } from './mcp/mcpService'
+import { checkFigmaMcp, configureFigmaMcp, authFigmaMcp } from './mcp/mcpService'
 import { isSetupCompleted, markSetupCompleted } from './db/settingsRepository'
 import { fetchFigmaFileInfo } from './figma/figmaService'
 import { ensureConfigDir } from './config/configService'
@@ -107,6 +107,9 @@ ipcMain.handle(IPC_CHANNELS.CLAUDE_INSTALL, () => {
 ipcMain.handle(IPC_CHANNELS.CLAUDE_VERSION, () => claudeVersion())
 ipcMain.handle(IPC_CHANNELS.MCP_CHECK, () => checkFigmaMcp())
 ipcMain.handle(IPC_CHANNELS.MCP_CONFIGURE, (_event, token: string) => configureFigmaMcp(token))
+ipcMain.handle(IPC_CHANNELS.MCP_AUTH, async () => {
+  await authFigmaMcp()
+})
 ipcMain.handle(IPC_CHANNELS.SETUP_CHECK, () => isSetupCompleted())
 ipcMain.handle(IPC_CHANNELS.SETUP_COMPLETE, () => { markSetupCompleted() })
 

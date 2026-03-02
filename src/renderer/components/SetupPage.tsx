@@ -6,10 +6,9 @@ interface SetupPageProps {
 }
 
 export function SetupPage({ onComplete }: SetupPageProps) {
-  const { status, installClaude, configureMcp, installSkills } = useSetup()
-  const [token, setToken] = useState('')
+  const { status, installClaude, authMcp, installSkills } = useSetup()
   const [installing, setInstalling] = useState(false)
-  const [configuring, setConfiguring] = useState(false)
+  const [authenticating, setAuthenticating] = useState(false)
   const [downloadingSkills, setDownloadingSkills] = useState(false)
 
   const handleInstall = async () => {
@@ -17,10 +16,9 @@ export function SetupPage({ onComplete }: SetupPageProps) {
     try { await installClaude() } finally { setInstalling(false) }
   }
 
-  const handleConfigure = async () => {
-    if (!token.trim()) return
-    setConfiguring(true)
-    try { await configureMcp(token.trim()) } finally { setConfiguring(false) }
+  const handleAuth = async () => {
+    setAuthenticating(true)
+    try { await authMcp() } finally { setAuthenticating(false) }
   }
 
   const handleDownloadSkills = async () => {
@@ -79,26 +77,16 @@ export function SetupPage({ onComplete }: SetupPageProps) {
             )}
           </div>
           {!status.figmaMcpConfigured && (
-            <div style={styles.inputRow}>
-              <input
-                style={styles.input}
-                type="password"
-                placeholder="Figma Access Token"
-                value={token}
-                onChange={e => setToken(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && handleConfigure()}
-              />
-              <button
-                style={{
-                  ...styles.button,
-                  ...(configuring || !token.trim() ? styles.buttonDisabled : {}),
-                }}
-                onClick={handleConfigure}
-                disabled={configuring || !token.trim()}
-              >
-                {configuring ? 'Configuring...' : 'Configure'}
-              </button>
-            </div>
+            <button
+              style={{
+                ...styles.button,
+                ...(authenticating ? styles.buttonDisabled : {}),
+              }}
+              onClick={handleAuth}
+              disabled={authenticating}
+            >
+              {authenticating ? 'Authenticating...' : 'Authenticate with Figma'}
+            </button>
           )}
         </div>
 

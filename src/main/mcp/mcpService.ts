@@ -1,5 +1,6 @@
+import { spawn } from 'node:child_process'
 import { setSetting } from '../db/settingsRepository'
-import { readClaudeSettings, writeClaudeSettings } from '../config/configService'
+import { readClaudeSettings, writeClaudeSettings, getConfigDir } from '../config/configService'
 
 export function checkFigmaMcp(): Promise<{ figma: boolean }> {
   return new Promise((resolve) => {
@@ -10,6 +11,23 @@ export function checkFigmaMcp(): Promise<{ figma: boolean }> {
     } catch {
       resolve({ figma: false })
     }
+  })
+}
+
+export function authFigmaMcp(): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const child = spawn('claude', ['mcp', 'auth', 'figma'], {
+      cwd: getConfigDir(),
+      shell: true,
+      stdio: 'pipe',
+    })
+    child.on('close', (code) => {
+      if (code === 0) resolve()
+      else reject(new Error(`Figma authentication failed (exit code: ${code})`))
+    })
+    child.on('error', (err) => {
+      reject(new Error(`Failed to run Figma authentication: ${(err as Error).message}`))
+    })
   })
 }
 

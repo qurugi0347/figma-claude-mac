@@ -7,11 +7,9 @@ interface SettingsPageProps {
 }
 
 export function SettingsPage({ onBack }: SettingsPageProps) {
-  const { status, installClaude, configureMcp } = useSetup()
-  const [token, setToken] = useState('')
+  const { status, installClaude, authMcp } = useSetup()
   const [reinstalling, setReinstalling] = useState(false)
-  const [reconfiguring, setReconfiguring] = useState(false)
-  const [showTokenInput, setShowTokenInput] = useState(false)
+  const [reauthenticating, setReauthenticating] = useState(false)
   const [skillsStatus, setSkillsStatus] = useState<SkillsStatus | null>(null)
   const [checking, setChecking] = useState(false)
   const [updating, setUpdating] = useState(false)
@@ -21,16 +19,9 @@ export function SettingsPage({ onBack }: SettingsPageProps) {
     try { await installClaude() } finally { setReinstalling(false) }
   }
 
-  const handleReconfigure = async () => {
-    if (!token.trim()) return
-    setReconfiguring(true)
-    try {
-      await configureMcp(token.trim())
-      setShowTokenInput(false)
-      setToken('')
-    } finally {
-      setReconfiguring(false)
-    }
+  const handleReauth = async () => {
+    setReauthenticating(true)
+    try { await authMcp() } finally { setReauthenticating(false) }
   }
 
   const handleSkillsCheck = async () => {
@@ -97,38 +88,16 @@ export function SettingsPage({ onBack }: SettingsPageProps) {
             )}
           </div>
 
-          {showTokenInput ? (
-            <div style={styles.inputRow}>
-              <input
-                style={styles.input}
-                type="password"
-                placeholder="Figma Access Token"
-                value={token}
-                onChange={e => setToken(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && handleReconfigure()}
-              />
-              <button
-                style={{
-                  ...styles.button,
-                  ...(reconfiguring || !token.trim() ? styles.buttonDisabled : {}),
-                }}
-                onClick={handleReconfigure}
-                disabled={reconfiguring || !token.trim()}
-              >
-                {reconfiguring ? 'Saving...' : 'Save'}
-              </button>
-              <button
-                style={styles.button}
-                onClick={() => { setShowTokenInput(false); setToken('') }}
-              >
-                Cancel
-              </button>
-            </div>
-          ) : (
-            <button style={styles.button} onClick={() => setShowTokenInput(true)}>
-              Reconfigure
-            </button>
-          )}
+          <button
+            style={{
+              ...styles.button,
+              ...(reauthenticating ? styles.buttonDisabled : {}),
+            }}
+            onClick={handleReauth}
+            disabled={reauthenticating}
+          >
+            {reauthenticating ? 'Authenticating...' : 'Re-authenticate with Figma'}
+          </button>
         </div>
 
         <div style={styles.card}>
