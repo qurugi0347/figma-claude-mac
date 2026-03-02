@@ -2,13 +2,15 @@ import { app, BrowserWindow, ipcMain } from 'electron'
 import path from 'node:path'
 import { IPC_CHANNELS } from '../shared/ipc'
 import { initDatabase } from './db/database'
-import { listSessions, createSession, deleteSession } from './db/sessionRepository'
+import { listSessions, createSession, deleteSession, getSession } from './db/sessionRepository'
 import { listMessages } from './db/messageRepository'
 import { insertMessage } from './db/messageRepository'
 import { checkClaude, installClaude, claudeVersion, sendChat, stopChat, stopAll } from './claude/claudeService'
 import { checkFigmaMcp, configureFigmaMcp } from './mcp/mcpService'
 import { isSetupCompleted, markSetupCompleted } from './db/settingsRepository'
 import { fetchFigmaFileInfo } from './figma/figmaService'
+import { ensureConfigDir } from './config/configService'
+import { checkSkillsUpdate, downloadAndInstallSkills } from './skills/skillsService'
 
 if (require('electron-squirrel-startup')) app.quit()
 
@@ -46,6 +48,7 @@ const createWindow = (): void => {
 
 app.on('ready', () => {
   initDatabase()
+  ensureConfigDir()
   createWindow()
 })
 
@@ -80,7 +83,8 @@ ipcMain.handle(IPC_CHANNELS.CHAT_SEND, (_event, sessionId: string, message: stri
   const messages = listMessages(sessionId)
   const isResume = messages.length > 1 // > 1 because we just inserted the user message
 
-  sendChat(sessionId, message, isResume, mainWindow.webContents)
+  const session = getSession(sessionId)
+  sendChat(sessionId, message, isResume, mainWindow.webContents, session?.figmaFileKey)
 })
 
 ipcMain.handle(IPC_CHANNELS.CHAT_STOP, (_event, sessionId: string) => {
@@ -108,3 +112,12 @@ ipcMain.handle(IPC_CHANNELS.SETUP_COMPLETE, () => { markSetupCompleted() })
 
 // Figma handlers
 ipcMain.handle(IPC_CHANNELS.FIGMA_FETCH_FILE_INFO, (_event, fileKey: string) => fetchFigmaFileInfo(fileKey))
+
+// Skills handlers
+ipcMain.handle(IPC_CHANNELS.SKILLS_CHECK, async () => {
+  return await checkSkillsUpdate()
+})
+
+ipcMain.handle(IPC_CHANNELS.SKILLS_UPDATE, async () => {
+  await downloadAndInstallSkills()
+})

@@ -21,6 +21,8 @@ const electronAPI: ElectronAPI = {
   setupComplete: () => ipcRenderer.invoke(IPC_CHANNELS.SETUP_COMPLETE),
   figmaFetchFileInfo: (fileKey: string) =>
     ipcRenderer.invoke(IPC_CHANNELS.FIGMA_FETCH_FILE_INFO, fileKey),
+  skillsCheck: () => ipcRenderer.invoke(IPC_CHANNELS.SKILLS_CHECK),
+  skillsUpdate: () => ipcRenderer.invoke(IPC_CHANNELS.SKILLS_UPDATE),
   onChatStream: (callback: (event: ChatStreamEvent) => void) => {
     const handler = (_event: Electron.IpcRendererEvent, data: ChatStreamEvent) => callback(data)
     ipcRenderer.on(IPC_CHANNELS.CHAT_STREAM, handler)
