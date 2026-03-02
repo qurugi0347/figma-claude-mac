@@ -4,6 +4,7 @@ import type { ChatStreamEvent } from '../../shared/types/chat'
 import type { Message } from '../../shared/types/message'
 import { insertMessage } from '../db/messageRepository'
 import { IPC_CHANNELS } from '../../shared/ipc'
+import { getConfigDir, ensureConfigDir } from '../config/configService'
 
 const processes = new Map<string, ChildProcess>()
 
@@ -40,6 +41,8 @@ export function sendChat(
     '-p', userMessage,
     '--output-format', 'stream-json',
     '--verbose',
+    // GUI 앱에서는 CLI permission prompt에 응답 불가하므로 MCP 도구 자동 허용
+    '--allowedTools', 'mcp__*',
   ]
 
   if (isResume) {
@@ -56,8 +59,10 @@ export function sendChat(
     )
   }
 
+  ensureConfigDir()
+
   const proc = spawn('claude', args, {
-    cwd: app.getPath('home'),
+    cwd: getConfigDir(),
     stdio: ['ignore', 'pipe', 'pipe'],
     env: { ...process.env, FORCE_COLOR: '0', CLAUDECODE: '' },
   })
