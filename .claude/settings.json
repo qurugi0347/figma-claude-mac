@@ -3,15 +3,5 @@
     "allow": [
       "mcp__*"
     ]
-  },
-  "mcpServers": {
-    "figma": {
-      "type": "stdio",
-      "command": "npx",
-      "args": ["-y", "@anthropic/figma-mcp-server"],
-      "env": {
-        "FIGMA_API_KEY": ""
-      }
-    }
   }
 }

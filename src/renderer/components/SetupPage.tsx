@@ -6,9 +6,9 @@ interface SetupPageProps {
 }
 
 export function SetupPage({ onComplete }: SetupPageProps) {
-  const { status, installClaude, authMcp, installSkills } = useSetup()
+  const { status, installClaude, configureMcp, installSkills } = useSetup()
   const [installing, setInstalling] = useState(false)
-  const [authenticating, setAuthenticating] = useState(false)
+  const [configuring, setConfiguring] = useState(false)
   const [downloadingSkills, setDownloadingSkills] = useState(false)
 
   const handleInstall = async () => {
@@ -16,9 +16,9 @@ export function SetupPage({ onComplete }: SetupPageProps) {
     try { await installClaude() } finally { setInstalling(false) }
   }
 
-  const handleAuth = async () => {
-    setAuthenticating(true)
-    try { await authMcp() } finally { setAuthenticating(false) }
+  const handleConfigure = async () => {
+    setConfiguring(true)
+    try { await configureMcp() } finally { setConfiguring(false) }
   }
 
   const handleDownloadSkills = async () => {
@@ -76,16 +76,19 @@ export function SetupPage({ onComplete }: SetupPageProps) {
               <span style={styles.checkBadge}>✓ Configured</span>
             )}
           </div>
+          <p style={styles.stepDescription}>
+            Figma MCP 서버를 설정합니다. 첫 채팅 시 Figma 로그인 창이 자동으로 열립니다.
+          </p>
           {!status.figmaMcpConfigured && (
             <button
               style={{
                 ...styles.button,
-                ...(authenticating ? styles.buttonDisabled : {}),
+                ...(configuring ? styles.buttonDisabled : {}),
               }}
-              onClick={handleAuth}
-              disabled={authenticating}
+              onClick={handleConfigure}
+              disabled={configuring}
             >
-              {authenticating ? 'Authenticating...' : 'Authenticate with Figma'}
+              {configuring ? 'Configuring...' : 'Configure Figma MCP'}
             </button>
           )}
         </div>

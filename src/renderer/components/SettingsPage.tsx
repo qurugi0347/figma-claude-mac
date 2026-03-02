@@ -7,9 +7,9 @@ interface SettingsPageProps {
 }
 
 export function SettingsPage({ onBack }: SettingsPageProps) {
-  const { status, installClaude, authMcp } = useSetup()
+  const { status, installClaude, configureMcp } = useSetup()
   const [reinstalling, setReinstalling] = useState(false)
-  const [reauthenticating, setReauthenticating] = useState(false)
+  const [reconfiguring, setReconfiguring] = useState(false)
   const [skillsStatus, setSkillsStatus] = useState<SkillsStatus | null>(null)
   const [checking, setChecking] = useState(false)
   const [updating, setUpdating] = useState(false)
@@ -19,9 +19,9 @@ export function SettingsPage({ onBack }: SettingsPageProps) {
     try { await installClaude() } finally { setReinstalling(false) }
   }
 
-  const handleReauth = async () => {
-    setReauthenticating(true)
-    try { await authMcp() } finally { setReauthenticating(false) }
+  const handleReconfigure = async () => {
+    setReconfiguring(true)
+    try { await configureMcp() } finally { setReconfiguring(false) }
   }
 
   const handleSkillsCheck = async () => {
@@ -91,12 +91,12 @@ export function SettingsPage({ onBack }: SettingsPageProps) {
           <button
             style={{
               ...styles.button,
-              ...(reauthenticating ? styles.buttonDisabled : {}),
+              ...(reconfiguring ? styles.buttonDisabled : {}),
             }}
-            onClick={handleReauth}
-            disabled={reauthenticating}
+            onClick={handleReconfigure}
+            disabled={reconfiguring}
           >
-            {reauthenticating ? 'Authenticating...' : 'Re-authenticate with Figma'}
+            {reconfiguring ? 'Configuring...' : 'Reconfigure Figma MCP'}
           </button>
         </div>
 
