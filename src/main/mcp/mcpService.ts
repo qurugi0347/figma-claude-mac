@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process'
+import { setSetting } from '../db/settingsRepository'
 
 export function checkFigmaMcp(): Promise<{ figma: boolean }> {
   return new Promise((resolve) => {
@@ -24,8 +25,12 @@ export function configureFigmaMcp(token: string): Promise<void> {
       'npx', '-y', '@anthropic/figma-mcp-server',
     ]
     execFile('claude', args, (err) => {
-      if (err) reject(new Error(`Failed to configure Figma MCP: ${err.message}`))
-      else resolve()
+      if (err) {
+        reject(new Error(`Failed to configure Figma MCP: ${err.message}`))
+      } else {
+        setSetting('figma_access_token', token)
+        resolve()
+      }
     })
   })
 }

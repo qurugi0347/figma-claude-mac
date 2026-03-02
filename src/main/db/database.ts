@@ -39,6 +39,12 @@ export function initDatabase(): void {
   db.pragma('journal_mode = WAL')
   db.pragma('foreign_keys = ON')
   db.exec(SCHEMA)
+
+  // Migration: add figma_file_key column to sessions
+  const columns = db.pragma('table_info(sessions)') as Array<{ name: string }>
+  if (!columns.some(c => c.name === 'figma_file_key')) {
+    db.exec('ALTER TABLE sessions ADD COLUMN figma_file_key TEXT')
+  }
 }
 
 export function getDatabase(): Database.Database {

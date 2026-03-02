@@ -5,9 +5,10 @@ import { Sidebar } from './components/Sidebar'
 import { ChatArea } from './components/ChatArea'
 import { SetupPage } from './components/SetupPage'
 import { SettingsPage } from './components/SettingsPage'
+import { FigmaLinkModal } from './components/FigmaLinkModal'
 
 const App = () => {
-  const { sessions, activeSessionId, setActiveSessionId, createSession, deleteSession } = useSessions()
+  const { sessions, activeSessionId, setActiveSessionId, createSession, deleteSession, isModalOpen, openModal, closeModal } = useSessions()
   const [view, setView] = useState<AppView>('chat')
 
   useEffect(() => {
@@ -38,10 +39,18 @@ const App = () => {
         activeSessionId={activeSessionId}
         onSelect={setActiveSessionId}
         onDelete={deleteSession}
-        onCreate={createSession}
+        onCreate={openModal}
         onSettingsClick={() => setView('settings')}
       />
       <ChatArea activeSession={activeSession} />
+      <FigmaLinkModal
+        isOpen={isModalOpen}
+        onClose={closeModal}
+        onConfirm={(title, fileKey) => {
+          createSession(title, fileKey)
+          closeModal()
+        }}
+      />
     </div>
   )
 }

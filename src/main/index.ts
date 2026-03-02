@@ -8,6 +8,7 @@ import { insertMessage } from './db/messageRepository'
 import { checkClaude, installClaude, claudeVersion, sendChat, stopChat, stopAll } from './claude/claudeService'
 import { checkFigmaMcp, configureFigmaMcp } from './mcp/mcpService'
 import { isSetupCompleted, markSetupCompleted } from './db/settingsRepository'
+import { fetchFigmaFileInfo } from './figma/figmaService'
 
 if (require('electron-squirrel-startup')) app.quit()
 
@@ -65,7 +66,7 @@ app.on('before-quit', () => {
 // Session handlers
 ipcMain.handle(IPC_CHANNELS.PING, () => 'pong')
 ipcMain.handle(IPC_CHANNELS.SESSION_LIST, () => listSessions())
-ipcMain.handle(IPC_CHANNELS.SESSION_CREATE, (_event, title: string) => createSession(title))
+ipcMain.handle(IPC_CHANNELS.SESSION_CREATE, (_event, title: string, figmaFileKey?: string) => createSession(title, figmaFileKey))
 ipcMain.handle(IPC_CHANNELS.SESSION_DELETE, (_event, id: string) => deleteSession(id))
 
 // Chat handlers
@@ -104,3 +105,6 @@ ipcMain.handle(IPC_CHANNELS.MCP_CHECK, () => checkFigmaMcp())
 ipcMain.handle(IPC_CHANNELS.MCP_CONFIGURE, (_event, token: string) => configureFigmaMcp(token))
 ipcMain.handle(IPC_CHANNELS.SETUP_CHECK, () => isSetupCompleted())
 ipcMain.handle(IPC_CHANNELS.SETUP_COMPLETE, () => { markSetupCompleted() })
+
+// Figma handlers
+ipcMain.handle(IPC_CHANNELS.FIGMA_FETCH_FILE_INFO, (_event, fileKey: string) => fetchFigmaFileInfo(fileKey))

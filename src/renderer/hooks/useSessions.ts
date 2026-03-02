@@ -5,13 +5,20 @@ interface UseSessionsReturn {
   sessions: Session[]
   activeSessionId: string | null
   setActiveSessionId: (id: string | null) => void
-  createSession: () => void
+  createSession: (title: string, figmaFileKey: string) => void
   deleteSession: (id: string) => void
+  isModalOpen: boolean
+  openModal: () => void
+  closeModal: () => void
 }
 
 export function useSessions(): UseSessionsReturn {
   const [sessions, setSessions] = useState<Session[]>([])
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null)
+  const [isModalOpen, setIsModalOpen] = useState(false)
+
+  const openModal = useCallback(() => setIsModalOpen(true), [])
+  const closeModal = useCallback(() => setIsModalOpen(false), [])
 
   const loadSessions = useCallback(() => {
     window.electronAPI.listSessions()
@@ -23,15 +30,14 @@ export function useSessions(): UseSessionsReturn {
     loadSessions()
   }, [loadSessions])
 
-  const createSession = useCallback(() => {
-    const title = `Chat ${sessions.length + 1}`
-    window.electronAPI.createSession(title)
+  const createSession = useCallback((title: string, figmaFileKey: string) => {
+    window.electronAPI.createSession(title, figmaFileKey)
       .then((newSession) => {
         setSessions(prev => [newSession, ...prev])
         setActiveSessionId(newSession.id)
       })
       .catch(console.error)
-  }, [sessions.length])
+  }, [])
 
   const deleteSession = useCallback((id: string) => {
     window.electronAPI.deleteSession(id)
@@ -50,5 +56,8 @@ export function useSessions(): UseSessionsReturn {
     setActiveSessionId,
     createSession,
     deleteSession,
+    isModalOpen,
+    openModal,
+    closeModal,
   }
 }

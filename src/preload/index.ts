@@ -5,7 +5,8 @@ import type { ChatStreamEvent } from '../shared/types/chat'
 const electronAPI: ElectronAPI = {
   ping: () => ipcRenderer.invoke(IPC_CHANNELS.PING),
   listSessions: () => ipcRenderer.invoke(IPC_CHANNELS.SESSION_LIST),
-  createSession: (title: string) => ipcRenderer.invoke(IPC_CHANNELS.SESSION_CREATE, title),
+  createSession: (title: string, figmaFileKey?: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.SESSION_CREATE, title, figmaFileKey),
   deleteSession: (id: string) => ipcRenderer.invoke(IPC_CHANNELS.SESSION_DELETE, id),
   chatSend: (sessionId: string, message: string) =>
     ipcRenderer.invoke(IPC_CHANNELS.CHAT_SEND, sessionId, message),
@@ -18,6 +19,8 @@ const electronAPI: ElectronAPI = {
   mcpConfigure: (token: string) => ipcRenderer.invoke(IPC_CHANNELS.MCP_CONFIGURE, token),
   setupCheck: () => ipcRenderer.invoke(IPC_CHANNELS.SETUP_CHECK),
   setupComplete: () => ipcRenderer.invoke(IPC_CHANNELS.SETUP_COMPLETE),
+  figmaFetchFileInfo: (fileKey: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.FIGMA_FETCH_FILE_INFO, fileKey),
   onChatStream: (callback: (event: ChatStreamEvent) => void) => {
     const handler = (_event: Electron.IpcRendererEvent, data: ChatStreamEvent) => callback(data)
     ipcRenderer.on(IPC_CHANNELS.CHAT_STREAM, handler)

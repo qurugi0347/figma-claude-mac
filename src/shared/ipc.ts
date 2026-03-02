@@ -18,6 +18,7 @@ export const IPC_CHANNELS = {
   MCP_CONFIGURE: 'mcp:configure',
   SETUP_CHECK: 'setup:check',
   SETUP_COMPLETE: 'setup:complete',
+  FIGMA_FETCH_FILE_INFO: 'figma:fetchFileInfo',
 } as const
 
 export type IpcChannels = typeof IPC_CHANNELS[keyof typeof IPC_CHANNELS]
@@ -25,7 +26,7 @@ export type IpcChannels = typeof IPC_CHANNELS[keyof typeof IPC_CHANNELS]
 export interface ElectronAPI {
   ping: () => Promise<string>
   listSessions: () => Promise<Session[]>
-  createSession: (title: string) => Promise<Session>
+  createSession: (title: string, figmaFileKey?: string) => Promise<Session>
   deleteSession: (id: string) => Promise<void>
   chatSend: (sessionId: string, message: string) => Promise<void>
   chatStop: (sessionId: string) => Promise<void>
@@ -38,6 +39,7 @@ export interface ElectronAPI {
   mcpConfigure: (token: string) => Promise<void>
   setupCheck: () => Promise<boolean>
   setupComplete: () => Promise<void>
+  figmaFetchFileInfo: (fileKey: string) => Promise<{ name: string; fileKey: string }>
 }
 
 declare global {
