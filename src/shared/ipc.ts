@@ -16,6 +16,8 @@ export const IPC_CHANNELS = {
   CLAUDE_VERSION: 'claude:version',
   MCP_CHECK: 'mcp:check',
   MCP_CONFIGURE: 'mcp:configure',
+  MCP_AUTH_CHECK: 'mcp:authCheck' as const,
+  MCP_AUTHENTICATE: 'mcp:authenticate' as const,
   SETUP_CHECK: 'setup:check',
   SETUP_COMPLETE: 'setup:complete',
   FIGMA_FETCH_FILE_INFO: 'figma:fetchFileInfo',
@@ -45,6 +47,8 @@ export interface ElectronAPI {
   claudeVersion: () => Promise<string | null>
   mcpCheck: () => Promise<{ figma: boolean }>
   mcpConfigure: () => Promise<void>
+  mcpAuthCheck: () => Promise<{ authenticated: boolean }>
+  mcpAuthenticate: () => Promise<void>
   setupCheck: () => Promise<boolean>
   setupComplete: () => Promise<void>
   figmaFetchFileInfo: (fileKey: string) => Promise<{ name: string; fileKey: string }>
