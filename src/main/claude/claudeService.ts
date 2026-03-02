@@ -69,7 +69,7 @@ export function sendChat(
 
   processes.set(sessionId, proc)
   console.log(`[Claude] spawn: claude ${args.join(' ')}`)
-  console.log(`[Claude] cwd: ${app.getPath('home')}, pid: ${proc.pid}`)
+  console.log(`[Claude] cwd: ${getConfigDir()}, pid: ${proc.pid}`)
   console.log(`[Claude] CLAUDECODE env: "${process.env.CLAUDECODE ?? '(unset)'}" → child: ""`)
   console.log(`[Claude] PATH includes claude: ${(process.env.PATH ?? '').includes('.local/bin')}`)
 
