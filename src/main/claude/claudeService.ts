@@ -31,6 +31,7 @@ export function sendChat(
   userMessage: string,
   isResume: boolean,
   webContents: WebContents,
+  figmaFileKey?: string | null,
 ): void {
   // Kill existing process for this session if any
   stopChat(sessionId)
@@ -45,6 +46,14 @@ export function sendChat(
     args.push('--resume', sessionId)
   } else {
     args.push('--session-id', sessionId)
+  }
+
+  if (figmaFileKey) {
+    const figmaUrl = `https://www.figma.com/design/${figmaFileKey}`
+    args.push(
+      '--append-system-prompt',
+      `This session is linked to a Figma file. File key: ${figmaFileKey}, URL: ${figmaUrl}. When the user says "this Figma" or asks about the design, use this file key with Figma MCP tools. Available Figma MCP tools include both READ (get_design_context, get_metadata, get_screenshot, get_variable_defs) and WRITE (generate_figma_design, generate_diagram, add_code_connect_map) capabilities. Do NOT assume Figma MCP is read-only. Do NOT ask the user for the Figma file URL.`,
+    )
   }
 
   const proc = spawn('claude', args, {
