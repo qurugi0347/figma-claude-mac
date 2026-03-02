@@ -6,10 +6,11 @@ interface SetupPageProps {
 }
 
 export function SetupPage({ onComplete }: SetupPageProps) {
-  const { status, installClaude, configureMcp } = useSetup()
+  const { status, installClaude, configureMcp, installSkills } = useSetup()
   const [token, setToken] = useState('')
   const [installing, setInstalling] = useState(false)
   const [configuring, setConfiguring] = useState(false)
+  const [downloadingSkills, setDownloadingSkills] = useState(false)
 
   const handleInstall = async () => {
     setInstalling(true)
@@ -22,7 +23,12 @@ export function SetupPage({ onComplete }: SetupPageProps) {
     try { await configureMcp(token.trim()) } finally { setConfiguring(false) }
   }
 
-  const canProceed = status.claudeInstalled && status.figmaMcpConfigured
+  const handleDownloadSkills = async () => {
+    setDownloadingSkills(true)
+    try { await installSkills() } finally { setDownloadingSkills(false) }
+  }
+
+  const canProceed = status.claudeInstalled && status.figmaMcpConfigured && status.skillsInstalled
 
   if (status.loading) {
     return (
@@ -93,6 +99,31 @@ export function SetupPage({ onComplete }: SetupPageProps) {
                 {configuring ? 'Configuring...' : 'Configure'}
               </button>
             </div>
+          )}
+        </div>
+
+        <div style={styles.step}>
+          <div style={styles.stepHeader}>
+            <span style={styles.stepNumber}>3</span>
+            <span style={styles.stepTitle}>Claude Skills</span>
+            {status.skillsInstalled && (
+              <span style={styles.checkBadge}>✓ Installed</span>
+            )}
+          </div>
+          <p style={styles.stepDescription}>
+            Claude에게 프로젝트 규칙을 알려주는 Skills를 다운로드합니다.
+          </p>
+          {!status.skillsInstalled && (
+            <button
+              style={{
+                ...styles.button,
+                ...(downloadingSkills || !status.figmaMcpConfigured ? styles.buttonDisabled : {}),
+              }}
+              onClick={handleDownloadSkills}
+              disabled={downloadingSkills || !status.figmaMcpConfigured}
+            >
+              {downloadingSkills ? 'Downloading...' : 'Download Skills'}
+            </button>
           )}
         </div>
 
@@ -179,6 +210,11 @@ const styles: Record<string, React.CSSProperties> = {
     color: '#4ade80',
     fontSize: 12,
     fontWeight: 500,
+  },
+  stepDescription: {
+    color: '#888',
+    fontSize: 12,
+    margin: '4px 0 0 0',
   },
   inputRow: {
     display: 'flex',

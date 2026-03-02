@@ -1,4 +1,5 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
+import type { SkillsStatus } from '../../shared/ipc'
 import { useSetup } from '../hooks/useSetup'
 
 interface SettingsPageProps {
@@ -11,6 +12,9 @@ export function SettingsPage({ onBack }: SettingsPageProps) {
   const [reinstalling, setReinstalling] = useState(false)
   const [reconfiguring, setReconfiguring] = useState(false)
   const [showTokenInput, setShowTokenInput] = useState(false)
+  const [skillsStatus, setSkillsStatus] = useState<SkillsStatus | null>(null)
+  const [checking, setChecking] = useState(false)
+  const [updating, setUpdating] = useState(false)
 
   const handleReinstall = async () => {
     setReinstalling(true)
@@ -28,6 +32,30 @@ export function SettingsPage({ onBack }: SettingsPageProps) {
       setReconfiguring(false)
     }
   }
+
+  const handleSkillsCheck = async () => {
+    setChecking(true)
+    try {
+      const result = await window.electronAPI.skillsCheck()
+      setSkillsStatus(result)
+    } finally {
+      setChecking(false)
+    }
+  }
+
+  const handleSkillsUpdate = async () => {
+    setUpdating(true)
+    try {
+      await window.electronAPI.skillsUpdate()
+      await handleSkillsCheck()
+    } finally {
+      setUpdating(false)
+    }
+  }
+
+  useEffect(() => {
+    handleSkillsCheck()
+  }, [])
 
   return (
     <div style={styles.container}>
@@ -101,6 +129,48 @@ export function SettingsPage({ onBack }: SettingsPageProps) {
               Reconfigure
             </button>
           )}
+        </div>
+
+        <div style={styles.card}>
+          <div style={styles.cardHeader}>
+            <h2 style={styles.cardTitle}>Claude Skills</h2>
+            {skillsStatus?.currentVersion ? (
+              <span style={styles.statusOk}>
+                v{skillsStatus.currentVersion}
+              </span>
+            ) : (
+              <span style={styles.statusError}>미설치</span>
+            )}
+          </div>
+
+          <div style={styles.inputRow}>
+            <button
+              style={{
+                ...styles.button,
+                ...(checking ? styles.buttonDisabled : {}),
+              }}
+              onClick={handleSkillsCheck}
+              disabled={checking}
+            >
+              {checking ? 'Checking...' : 'Check for Update'}
+            </button>
+
+            {skillsStatus?.updateAvailable && (
+              <button
+                style={{
+                  ...styles.button,
+                  backgroundColor: '#6366f1',
+                  ...(updating ? styles.buttonDisabled : {}),
+                }}
+                onClick={handleSkillsUpdate}
+                disabled={updating}
+              >
+                {updating
+                  ? 'Updating...'
+                  : `Update to v${skillsStatus.latestVersion}`}
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>

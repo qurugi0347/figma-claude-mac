@@ -5,6 +5,7 @@ interface SetupStatus {
   claudeInstalled: boolean
   claudeVersion: string | null
   figmaMcpConfigured: boolean
+  skillsInstalled: boolean
 }
 
 export function useSetup() {
@@ -13,15 +14,17 @@ export function useSetup() {
     claudeInstalled: false,
     claudeVersion: null,
     figmaMcpConfigured: false,
+    skillsInstalled: false,
   })
 
   const checkAll = useCallback(async () => {
     setStatus(prev => ({ ...prev, loading: true }))
 
-    const [claudeOk, version, mcp] = await Promise.all([
+    const [claudeOk, version, mcp, skills] = await Promise.all([
       window.electronAPI.claudeCheck(),
       window.electronAPI.claudeVersion(),
       window.electronAPI.mcpCheck(),
+      window.electronAPI.skillsCheck(),
     ])
 
     setStatus({
@@ -29,6 +32,7 @@ export function useSetup() {
       claudeInstalled: claudeOk,
       claudeVersion: version,
       figmaMcpConfigured: mcp.figma,
+      skillsInstalled: skills.currentVersion !== null,
     })
   }, [])
 
@@ -44,5 +48,10 @@ export function useSetup() {
     await checkAll()
   }, [checkAll])
 
-  return { status, installClaude, configureMcp, refresh: checkAll }
+  const installSkills = useCallback(async () => {
+    await window.electronAPI.skillsUpdate()
+    await checkAll()
+  }, [checkAll])
+
+  return { status, installClaude, configureMcp, installSkills, refresh: checkAll }
 }
