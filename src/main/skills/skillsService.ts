@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { execFile } from 'node:child_process'
-import { getClaudeDir, readClaudeSettings, writeClaudeSettings } from '../config/configService'
+import { getClaudeDir } from '../config/configService'
 import { getSetting, setSetting } from '../db/settingsRepository'
 import type { SkillsStatus } from '../../shared/ipc'
 
@@ -104,58 +104,28 @@ function findClaudeDirInExtracted(extractedDir: string): string | null {
   return null
 }
 
-function clearClaudeDirExceptSettings(claudeDir: string): void {
-  if (!fs.existsSync(claudeDir)) return
-
-  const entries = fs.readdirSync(claudeDir)
-  for (const entry of entries) {
-    if (entry === 'settings.json') continue
-    const entryPath = path.join(claudeDir, entry)
-    fs.rmSync(entryPath, { recursive: true, force: true })
-  }
-}
-
 export async function downloadAndInstallSkills(): Promise<void> {
-  // Step 1: Backup settings.json
-  const settingsBackup = readClaudeSettings()
-
-  // Step 2: Fetch latest release
   const release = await fetchLatestRelease()
 
-  // Step 3-4: Download tarball to temp directory
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'figma-claude-skills-'))
   const tarballPath = path.join(tmpDir, 'release.tar.gz')
 
   try {
     await downloadFile(release.tarball_url, tarballPath)
-
-    // Step 5: Extract tarball
     await extractTarball(tarballPath, tmpDir)
 
-    // Step 6: Find .claude/ directory in extracted content
     const srcClaudeDir = findClaudeDirInExtracted(tmpDir)
     if (!srcClaudeDir) {
       throw new Error('.claude/ directory not found in release tarball')
     }
 
-    // Step 7: Clear existing .claude/ (except settings.json) and copy new content
+    // 기존 파일 유지, 새 파일만 추가 (force: false)
     const destClaudeDir = getClaudeDir()
-    clearClaudeDirExceptSettings(destClaudeDir)
-    fs.cpSync(srcClaudeDir, destClaudeDir, {
-      recursive: true,
-      filter: (src) => path.basename(src) !== 'settings.json',
-    })
+    fs.cpSync(srcClaudeDir, destClaudeDir, { recursive: true, force: false })
 
-    // Step 8: Restore settings.json
-    writeClaudeSettings(settingsBackup)
-
-    // Step 9: Cleanup temp directory
     fs.rmSync(tmpDir, { recursive: true, force: true })
-
-    // Step 10: Save version to DB
     setSetting('skills_version', release.tag_name)
   } catch (error) {
-    // Cleanup temp directory on failure
     fs.rmSync(tmpDir, { recursive: true, force: true })
     throw error
   }
