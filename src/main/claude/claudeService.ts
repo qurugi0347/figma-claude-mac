@@ -37,9 +37,9 @@ export function sendChat(
 
   const args = [
     '-p', userMessage,
-    '--session-id', sessionId,
     '--output-format', 'stream-json',
     '--verbose',
+    '--continue', sessionId,
   ]
 
   if (isResume) {
