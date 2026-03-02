@@ -4,6 +4,7 @@ interface FigmaLinkModalProps {
   isOpen: boolean
   onClose: () => void
   onConfirm: (title: string, figmaFileKey: string) => void
+  onNavigateToSettings?: () => void
 }
 
 interface ParsedFigmaUrl {
@@ -33,7 +34,7 @@ function parseFigmaUrl(url: string): ParsedFigmaUrl | null {
   return null
 }
 
-export function FigmaLinkModal({ isOpen, onClose, onConfirm }: FigmaLinkModalProps) {
+export function FigmaLinkModal({ isOpen, onClose, onConfirm, onNavigateToSettings }: FigmaLinkModalProps) {
   const [url, setUrl] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -63,11 +64,21 @@ export function FigmaLinkModal({ isOpen, onClose, onConfirm }: FigmaLinkModalPro
       const info = await window.electronAPI.figmaFetchFileInfo(parsed.fileKey)
       onConfirm(info.name, parsed.fileKey)
       resetState()
-    } catch {
+    } catch (err) {
+      const message = (err as Error).message ?? ''
+      if (message.includes('access token')) {
+        setError('Figma 인증이 필요합니다. Settings에서 인증해주세요.')
+        setLoading(false)
+        setTimeout(() => {
+          onNavigateToSettings?.()
+          handleClose()
+        }, 2000)
+        return
+      }
       onConfirm(parsed.fallbackName, parsed.fileKey)
       resetState()
     }
-  }, [parsed, onConfirm, resetState])
+  }, [parsed, onConfirm, resetState, onNavigateToSettings, handleClose])
 
   if (!isOpen) return null
 
