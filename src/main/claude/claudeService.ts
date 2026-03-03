@@ -4,6 +4,7 @@ import type { ChatStreamEvent } from '../../shared/types/chat'
 import type { Message } from '../../shared/types/message'
 import { insertMessage } from '../db/messageRepository'
 import { IPC_CHANNELS } from '../../shared/ipc'
+import { buildFigmaSystemPrompt } from '../../shared/systemPrompt'
 import { getConfigDir, ensureConfigDir } from '../config/configService'
 
 const processes = new Map<string, ChildProcess>()
@@ -53,11 +54,7 @@ export function sendChat(
   }
 
   if (figmaFileKey) {
-    const figmaUrl = `https://www.figma.com/design/${figmaFileKey}`
-    args.push(
-      '--append-system-prompt',
-      `This session is linked to a Figma file. File key: ${figmaFileKey}, URL: ${figmaUrl}. When the user says "this Figma" or asks about the design, use this file key with Figma MCP tools. Available Figma MCP tools include both READ (get_design_context, get_metadata, get_screenshot, get_variable_defs) and WRITE (generate_figma_design, generate_diagram, add_code_connect_map) capabilities. Do NOT assume Figma MCP is read-only. Do NOT ask the user for the Figma file URL.`,
-    )
+    args.push('--append-system-prompt', buildFigmaSystemPrompt(figmaFileKey))
   }
 
   ensureConfigDir()
