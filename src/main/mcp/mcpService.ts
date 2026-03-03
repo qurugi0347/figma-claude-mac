@@ -6,7 +6,7 @@ import { getConfigDir } from '../config/configService'
 
 export function checkFigmaMcp(): Promise<{ figma: boolean }> {
   return new Promise((resolve) => {
-    const args = ['mcp', 'list', '-s', 'user']
+    const args = ['mcp', 'list']
     console.log(`[MCP] check: claude ${args.join(' ')}`)
     execFile('claude', args, { cwd: getConfigDir() }, (error, stdout, stderr) => {
       if (error) {
