@@ -1,6 +1,7 @@
 import path from 'node:path'
 import fs from 'node:fs'
 import os from 'node:os'
+import { app } from 'electron'
 
 export interface McpServerConfig {
   type: string
@@ -30,6 +31,15 @@ export function getClaudeSettingsPath(): string {
 
 export function ensureConfigDir(): void {
   fs.mkdirSync(getClaudeDir(), { recursive: true })
+
+  // 프로젝트 번들의 settings.json을 런타임 configDir로 복사 (항상 최신 유지)
+  const srcSettings = path.join(app.getAppPath(), '.claude', 'settings.json')
+  const destSettings = getClaudeSettingsPath()
+  try {
+    fs.copyFileSync(srcSettings, destSettings)
+  } catch {
+    // 소스 파일이 없으면 무시
+  }
 }
 
 export function readClaudeSettings(): ClaudeSettings {
