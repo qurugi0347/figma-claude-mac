@@ -124,19 +124,17 @@ export function SettingsPage({ onBack }: SettingsPageProps) {
               {reconfiguring ? 'Configuring...' : 'Reconfigure'}
             </button>
 
-            {!status.figmaAuthenticated && (
-              <button
-                style={{
-                  ...styles.button,
-                  backgroundColor: '#6366f1',
-                  ...(authenticating ? styles.buttonDisabled : {}),
-                }}
-                onClick={handleAuthenticate}
-                disabled={authenticating}
-              >
-                {authenticating ? 'Authenticating...' : 'Authenticate'}
-              </button>
-            )}
+            <button
+              style={{
+                ...styles.button,
+                backgroundColor: '#6366f1',
+                ...(authenticating ? styles.buttonDisabled : {}),
+              }}
+              onClick={handleAuthenticate}
+              disabled={authenticating}
+            >
+              {authenticating ? 'Authenticating...' : status.figmaAuthenticated ? 'Re-authenticate' : 'Authenticate'}
+            </button>
           </div>
           {error && (
             <div style={styles.errorBox}>{error}</div>
