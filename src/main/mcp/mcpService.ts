@@ -2,40 +2,46 @@ import { execFile } from 'node:child_process'
 import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
-import { getConfigDir, readMcpJson, readClaudeUserConfig } from '../config/configService'
+import { getConfigDir } from '../config/configService'
 
 export function checkFigmaMcp(): Promise<{ figma: boolean }> {
   return new Promise((resolve) => {
-    try {
-      // Check project scope (.figma-claude-mac/.mcp.json)
-      const mcpJson = readMcpJson()
-      if (mcpJson.mcpServers?.figma) {
-        resolve({ figma: true })
+    const args = ['mcp', 'list', '-s', 'user']
+    console.log(`[MCP] check: claude ${args.join(' ')}`)
+    execFile('claude', args, { cwd: getConfigDir() }, (error, stdout, stderr) => {
+      if (error) {
+        console.error(`[MCP] check failed:`, error.message)
+        if (stderr) console.error(`[MCP] check stderr:`, stderr)
+        resolve({ figma: false })
         return
       }
-      // Check user scope (~/.claude.json)
-      const userConfig = readClaudeUserConfig() as { mcpServers?: Record<string, unknown> }
-      if (userConfig.mcpServers?.figma) {
-        resolve({ figma: true })
-        return
-      }
-      resolve({ figma: false })
-    } catch {
-      resolve({ figma: false })
-    }
+      const configured = stdout.includes('figma')
+      console.log(`[MCP] check result: figma=${configured}`)
+      resolve({ figma: configured })
+    })
   })
 }
 
 function removeFigmaMcp(): Promise<void> {
   return new Promise((resolve) => {
-    // Remove from user scope
-    execFile('claude', [
-      'mcp', 'remove', 'figma', '-s', 'user'
-    ], { cwd: getConfigDir() }, () => {
-      // Also remove from project scope (backward compatibility)
-      execFile('claude', [
-        'mcp', 'remove', 'figma', '-s', 'project'
-      ], { cwd: getConfigDir() }, () => {
+    const userArgs = ['mcp', 'remove', 'figma', '-s', 'user']
+    console.log(`[MCP] remove (user): claude ${userArgs.join(' ')}`)
+    execFile('claude', userArgs, { cwd: getConfigDir() }, (error, _stdout, stderr) => {
+      if (error) {
+        console.warn(`[MCP] remove (user) failed:`, error.message)
+        if (stderr) console.warn(`[MCP] remove (user) stderr:`, stderr)
+      } else {
+        console.log(`[MCP] remove (user) success`)
+      }
+      const projectArgs = ['mcp', 'remove', 'figma', '-s', 'project']
+      console.log(`[MCP] remove (project): claude ${projectArgs.join(' ')}`)
+      execFile('claude', projectArgs, { cwd: getConfigDir() }, (error2, _stdout2, stderr2) => {
+        if (error2) {
+          console.warn(`[MCP] remove (project) failed:`, error2.message)
+          if (stderr2) console.warn(`[MCP] remove (project) stderr:`, stderr2)
+        } else {
+          console.log(`[MCP] remove (project) success`)
+        }
         resolve()
       })
     })
@@ -56,10 +62,8 @@ function cleanFigmaAuthCache(): Promise<void> {
 }
 
 export async function configureFigmaMcp(accessToken?: string | null): Promise<void> {
-  const { figma } = await checkFigmaMcp()
-  if (figma) {
-    await removeFigmaMcp()
-  }
+  // Always remove first (ignore errors if not exists)
+  await removeFigmaMcp()
 
   return new Promise((resolve, reject) => {
     const args = [
@@ -73,12 +77,17 @@ export async function configureFigmaMcp(accessToken?: string | null): Promise<vo
       args.push('--header', `Authorization: Bearer ${accessToken}`)
     }
 
-    execFile('claude', args, { cwd: getConfigDir() }, (error) => {
+    console.log(`[MCP] configure: claude ${args.join(' ')}`)
+    execFile('claude', args, { cwd: getConfigDir() }, (error, stdout, stderr) => {
       if (error) {
+        console.error(`[MCP] configure failed:`, error.message)
+        if (stderr) console.error(`[MCP] configure stderr:`, stderr)
+        if (stdout) console.error(`[MCP] configure stdout:`, stdout)
         reject(new Error(`Failed to configure Figma MCP: ${error.message}`))
         return
       }
 
+      console.log(`[MCP] configure success`)
       cleanFigmaAuthCache()
         .then(() => resolve())
         .catch(() => resolve())
